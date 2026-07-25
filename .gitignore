@@ -1,0 +1,59 @@
+### Android / Gradle ###
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Módulo app y cualquier otro módulo (build/ generado por Gradle)
+**/build/
+**/.gradle/
+
+### Android Studio ###
+.idea/*
+!.idea/copyright/profiles_settings.xml
+!.idea/codeStyles/
+*.jks
+*.keystore
+*.hprof
+
+### Keys y secretos (¡API Keys, como la de Google Maps) ###
+local.properties
+secrets.properties
+*.env
+google-services.json
+
+### Logs ###
+*.log
+
+### Archivos generados por Room (schemas exportados si se activan) ###
+**/schemas/
+
+### Kapt / anotaciones generadas (Room, Hilt) ###
+**/build/generated/
+**/build/tmp/
+**/build/intermediates/
+
+### Signing / Play Store ###
+*.keystore
+*.jks
+key.properties
+
+### macOS / Windows / Linux (archivos del sistema operativo) ###
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+### Archivos temporales de editores ###
+*.swp
+*~
+.vscode/
