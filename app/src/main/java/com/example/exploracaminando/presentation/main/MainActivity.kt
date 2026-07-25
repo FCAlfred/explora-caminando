@@ -15,7 +15,6 @@ import android.widget.EditText
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.annotation.RequiresPermission
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -36,11 +35,7 @@ import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
-import com.google.android.gms.maps.model.LatLng
-import com.google.android.gms.maps.model.Marker
-import com.google.android.gms.maps.model.MarkerOptions
-import com.google.android.gms.maps.model.Polyline
-import com.google.android.gms.maps.model.PolylineOptions
+import com.google.android.gms.maps.model.*
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import java.io.OutputStream
@@ -86,6 +81,11 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
                 Toast.makeText(this, R.string.permission_required, Toast.LENGTH_LONG).show()
             }
         }
+
+    companion object {
+        /** Margen (en píxeles) que deja la cámara alrededor del recorrido al encuadrarlo. */
+        private const val BOUNDS_PADDING_PX = 150
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -138,7 +138,7 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
                     // En Google Maps cada nivel de zoom duplica el acercamiento respecto
                     // al anterior (es una escala logarítmica), así que subir de 18f a 19f
                     // equivale a un "zoom x2" real sobre el nivel anterior.
-                    CameraUpdateFactory.newLatLngZoom(LatLng(location.latitude, location.longitude), 19f)
+                    CameraUpdateFactory.newLatLngZoom(LatLng(location.latitude, location.longitude), 16f)
                 )
                 hasCenteredCamera = true
             }
@@ -367,6 +367,48 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
     // ---------------------------------------------------------------
 
     private fun captureSnapshotAndFinish() {
+        val map = googleMap ?: return
+
+        // Antes de capturar, ajusta la cámara para que se vea el recorrido
+        // completo (todo el trazo morado) y todos los puntos de interés.
+        val bounds = buildRouteBounds()
+        if (bounds != null) {
+            // newLatLngBounds mueve la cámara, pero el mapa necesita un instante
+            // para redibujar el nuevo encuadre. Por eso no se llama a snapshot()
+            // inmediatamente: se espera a que la cámara quede "idle" (detenida)
+            // y recién ahí se toma la captura.
+            map.setOnCameraIdleListener {
+                map.setOnCameraIdleListener(null) // evita que se dispare más de una vez
+                takeSnapshotAndSave()
+            }
+            map.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, BOUNDS_PADDING_PX))
+        } else {
+            // No hay suficientes puntos para calcular un encuadre (por ejemplo,
+            // el usuario no llegó a caminar ni a colocar puntos de interés):
+            // se captura la vista actual, igual que antes.
+            takeSnapshotAndSave()
+        }
+    }
+
+    /**
+     * Calcula los límites geográficos (LatLngBounds) que abarcan TODO el trazo
+     * del recorrido (los puntos de la polyline) y TODOS los puntos de interés
+     * colocados, para poder encuadrarlos por completo en la cámara.
+     * Devuelve null si no hay al menos 2 puntos (nada que encuadrar).
+     */
+    private fun buildRouteBounds(): LatLngBounds? {
+        val routePoints = polyline?.points ?: emptyList()
+        val poiPositions = poiMarkers.values.map { it.position }
+        val allPoints = routePoints + poiPositions
+
+        if (allPoints.size < 2) return null
+
+        val builder = LatLngBounds.Builder()
+        allPoints.forEach { builder.include(it) }
+        return builder.build()
+    }
+
+    private fun takeSnapshotAndSave() {
         val map = googleMap ?: return
 
         // Muestra el nombre de todos los puntos de interés antes de la captura,
