@@ -85,6 +85,8 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
     companion object {
         /** Margen (en píxeles) que deja la cámara alrededor del recorrido al encuadrarlo. */
         private const val BOUNDS_PADDING_PX = 150
+        /** Espera (en ms) para que el mapa dibuje las burbujas de InfoWindow antes de capturar. */
+        private const val SNAPSHOT_RENDER_DELAY_MS = 300L
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -415,18 +417,26 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
         // para que la imagen guardada incluya sus etiquetas visibles.
         poiMarkers.values.forEach { it.showInfoWindow() }
 
-        map.snapshot { bitmap ->
-            if (bitmap != null) {
-                val uri = saveBitmapToGallery(bitmap)
-                if (uri != null) {
-                    viewModel.finishRoute(uri.toString())
-                    Toast.makeText(this, R.string.route_saved, Toast.LENGTH_SHORT).show()
-                    return@snapshot
+        // IMPORTANTE: no se puede llamar a map.snapshot() inmediatamente después
+        // de showInfoWindow(). El mapa necesita un instante para efectivamente
+        // dibujar las burbujas de texto; sin esta pequeña espera, la captura
+        // puede tomarse antes de que los nombres se hayan pintado (sobre todo
+        // justo después de mover la cámara con newLatLngBounds).
+        binding.root.postDelayed({
+            map.snapshot { bitmap ->
+                if (bitmap != null) {
+                    val uri = saveBitmapToGallery(bitmap)
+                    if (uri != null) {
+                        viewModel.finishRoute(uri.toString())
+                        Toast.makeText(this, R.string.route_saved, Toast.LENGTH_SHORT).show()
+                        return@snapshot
+                    }
                 }
+                Toast.makeText(this, R.string.route_save_error, Toast.LENGTH_SHORT).show()
             }
-            Toast.makeText(this, R.string.route_save_error, Toast.LENGTH_SHORT).show()
-        }
+        }, SNAPSHOT_RENDER_DELAY_MS)
     }
+
 
     private fun saveBitmapToGallery(bitmap: Bitmap): Uri? {
         val filename = "recorrido_${System.currentTimeMillis()}.png"
