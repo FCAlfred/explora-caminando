@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <fragment
+        android:id="@+id/map"
+        android:name="com.google.android.gms.maps.SupportMapFragment"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Contador de distancia recorrida, centrado en la parte superior -->
+    <TextView
+        android:id="@+id/tvDistance"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="10dp"
+        android:background="@drawable/bg_distance_pill"
+        android:text="@string/distance_default"
+        android:textColor="@color/white"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Botón para ver historial de recorridos -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/btnHistory"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        android:contentDescription="@string/btn_historial"
+        app:srcCompat="@android:drawable/ic_menu_recent_history"
+        app:backgroundTint="@color/purple_dark"
+        app:tint="@color/white"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Pin fijo al centro de la pantalla mientras se coloca un punto de interés.
+         El usuario mueve el mapa por debajo; el pin siempre queda apuntando
+         al centro exacto de la vista (patrón clásico de "colocar ubicación"). -->
+    <ImageView
+        android:id="@+id/ivPinOverlay"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:src="@drawable/ic_map_pin_overlay"
+        android:visibility="gone"
+        android:contentDescription="@null"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Botones de "Puntos de Interés": + (agregar/cancelar) y ✓ (confirmar),
+         agrupados y centrados verticalmente a la mitad de la altura de la pantalla. -->
+    <LinearLayout
+        android:id="@+id/poiButtonsLayout"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginEnd="16dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintVertical_bias="0.5"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <ImageButton
+            android:id="@+id/btnAddPoi"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_square_button"
+            android:backgroundTint="@color/poi_gray"
+            android:src="@drawable/ic_plus"
+            android:scaleType="center"
+            android:enabled="false"
+            android:contentDescription="@string/poi_add_content_description" />
+
+        <ImageButton
+            android:id="@+id/btnConfirmPoi"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_square_button"
+            android:backgroundTint="@color/poi_green"
+            android:src="@drawable/ic_check"
+            android:scaleType="center"
+            android:visibility="gone"
+            android:contentDescription="@string/poi_confirm_content_description" />
+
+    </LinearLayout>
+
+    <!-- Botones de control: Inicio/Continuar y Detener/Reiniciar -->
+    <LinearLayout
+        android:id="@+id/controlsLayout"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginBottom="32dp"
+        android:layout_marginHorizontal="24dp"
+        android:weightSum="2"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <Button
+            android:id="@+id/btnStart"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:backgroundTint="@color/purple_track"
+            android:textColor="@color/white"
+            android:text="@string/btn_inicio" />
+
+        <Button
+            android:id="@+id/btnStop"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:backgroundTint="@color/stop_red"
+            android:textColor="@color/white"
+            android:enabled="false"
+            android:text="@string/btn_detener" />
+
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

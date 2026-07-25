@@ -1,0 +1,54 @@
+[
+    {
+        "merged": "com.example.exploracaminando.app-merged_res-46:/layout_activity_main.xml.flat",
+        "source": "com.example.exploracaminando.app-main-48:/layout/activity_main.xml"
+    },
+    {
+        "merged": "com.example.exploracaminando.app-merged_res-46:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "com.example.exploracaminando.app-main-48:/mipmap-anydpi-v26/ic_launcher_round.xml"
+    },
+    {
+        "merged": "com.example.exploracaminando.app-merged_res-46:/layout_item_route.xml.flat",
+        "source": "com.example.exploracaminando.app-main-48:/layout/item_route.xml"
+    },
+    {
+        "merged": "com.example.exploracaminando.app-merged_res-46:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "com.example.exploracaminando.app-main-48:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "com.example.exploracaminando.app-merged_res-46:/drawable_ic_map_pin_overlay.xml.flat",
+        "source": "com.example.exploracaminando.app-main-48:/drawable/ic_map_pin_overlay.xml"
+    },
+    {
+        "merged": "com.example.exploracaminando.app-merged_res-46:/layout_activity_history.xml.flat",
+        "source": "com.example.exploracaminando.app-main-48:/layout/activity_history.xml"
+    },
+    {
+        "merged": "com.example.exploracaminando.app-merged_res-46:/drawable_bg_square_button.xml.flat",
+        "source": "com.example.exploracaminando.app-main-48:/drawable/bg_square_button.xml"
+    },
+    {
+        "merged": "com.example.exploracaminando.app-merged_res-46:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "com.example.exploracaminando.app-main-48:/drawable/ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "com.example.exploracaminando.app-merged_res-46:/drawable_ic_close.xml.flat",
+        "source": "com.example.exploracaminando.app-main-48:/drawable/ic_close.xml"
+    },
+    {
+        "merged": "com.example.exploracaminando.app-merged_res-46:/layout_activity_image_preview.xml.flat",
+        "source": "com.example.exploracaminando.app-main-48:/layout/activity_image_preview.xml"
+    },
+    {
+        "merged": "com.example.exploracaminando.app-merged_res-46:/drawable_bg_distance_pill.xml.flat",
+        "source": "com.example.exploracaminando.app-main-48:/drawable/bg_distance_pill.xml"
+    },
+    {
+        "merged": "com.example.exploracaminando.app-merged_res-46:/drawable_ic_plus.xml.flat",
+        "source": "com.example.exploracaminando.app-main-48:/drawable/ic_plus.xml"
+    },
+    {
+        "merged": "com.example.exploracaminando.app-merged_res-46:/drawable_ic_check.xml.flat",
+        "source": "com.example.exploracaminando.app-main-48:/drawable/ic_check.xml"
+    }
+]
