@@ -10,5 +10,7 @@ interface RouteHistoryRepository {
 
     suspend fun saveRoute(distanceMeters: Float, screenshotUri: String): Long
 
+    suspend fun deleteRoute(id: Long)
+
     fun observeRoutes(): Flow<List<SavedRoute>>
 }

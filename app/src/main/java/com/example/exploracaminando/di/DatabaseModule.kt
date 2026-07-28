@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.example.exploracaminando.data.local.db.AppDatabase
 import com.example.exploracaminando.data.local.db.RouteDao
+import com.example.exploracaminando.data.local.db.SavedMapDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -27,9 +28,12 @@ object DatabaseModule {
             context,
             AppDatabase::class.java,
             "explora_caminando_db"
-        ).build()
+        ).addMigrations(AppDatabase.MIGRATION_1_2).build()
     }
 
     @Provides
     fun provideRouteDao(database: AppDatabase): RouteDao = database.routeDao()
+
+    @Provides
+    fun provideSavedMapDao(database: AppDatabase): SavedMapDao = database.savedMapDao()
 }

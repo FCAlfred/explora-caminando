@@ -12,6 +12,7 @@
         android:background="@color/purple_dark"
         android:title="@string/history_title"
         android:titleTextColor="@color/white"
+        app:theme="@style/ThemeOverlay.MaterialComponents.Dark.ActionBar"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />

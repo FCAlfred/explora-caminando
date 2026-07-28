@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Explora Caminando</string>
-    <string name="history_title">Historial de recorridos</string>
+    <string name="history_title">Historial de Recorridos</string>
 
     <!-- Reemplaza este valor con tu propia API key de Google Maps -->
     <string name="google_maps_key" translatable="false">AIzaSyDQlFiZXbva6THSpKCvKz8Rdd582ov9zUQ</string>
@@ -31,4 +31,27 @@
     <string name="poi_added">Ubicación añadida</string>
     <string name="poi_add_content_description">Agregar punto de interés</string>
     <string name="poi_confirm_content_description">Confirmar punto de interés</string>
+
+    <string name="delete_route_description">Eliminar recorrido</string>
+    <string name="delete_dialog_title">Eliminar recorrido</string>
+    <string name="delete_dialog_message">¿Estás seguro de que deseas eliminar este recorrido? Esta acción no se puede deshacer.</string>
+    <string name="delete_confirm">Eliminar</string>
+    <string name="delete_cancel">Cancelar</string>
+
+    <string name="map_history_title">Mapas Guardados</string>
+    <string name="empty_map_history">Aún no tienes mapas guardados</string>
+    <string name="map_detail_title">Detalle del mapa</string>
+    <string name="map_detail_pois_label">Puntos de interés</string>
+    <string name="map_detail_no_pois">Sin puntos de interés</string>
+    <string name="poi_how_to_get_there">Cómo llegar</string>
+    <string name="load_map_button">Cargar recorrido</string>
+    <string name="save_map_dialog_title">Guardar mapa</string>
+    <string name="save_map_dialog_hint">Ej. Ruta del parque</string>
+    <string name="save_map_dialog_default">Recorrido guardado</string>
+    <string name="save_map_dialog_confirm">Guardar</string>
+    <string name="delete_map_dialog_title">Eliminar mapa</string>
+    <string name="delete_map_dialog_message">¿Estás seguro de que deseas eliminar este mapa? Esta acción no se puede deshacer.</string>
+    <string name="delete_poi_title">Eliminar punto de interés</string>
+    <string name="delete_poi_message">¿Deseas eliminar este punto de interés del recorrido?</string>
+    <string name="btn_map_history">Historial de mapas</string>
 </resources>

@@ -2,8 +2,10 @@ package com.example.exploracaminando.di
 
 import com.example.exploracaminando.data.location.TrackingRepositoryImpl
 import com.example.exploracaminando.data.repository.RouteHistoryRepositoryImpl
+import com.example.exploracaminando.data.repository.SavedMapRepositoryImpl
 import com.example.exploracaminando.domain.repository.LocationTrackingRepository
 import com.example.exploracaminando.domain.repository.RouteHistoryRepository
+import com.example.exploracaminando.domain.repository.SavedMapRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -35,4 +37,9 @@ abstract class RepositoryModule {
     abstract fun bindRouteHistoryRepository(
         impl: RouteHistoryRepositoryImpl
     ): RouteHistoryRepository
+
+    @Binds
+    abstract fun bindSavedMapRepository(
+        impl: SavedMapRepositoryImpl
+    ): SavedMapRepository
 }

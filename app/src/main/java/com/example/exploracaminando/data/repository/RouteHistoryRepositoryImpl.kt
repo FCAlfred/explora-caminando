@@ -23,6 +23,8 @@ class RouteHistoryRepositoryImpl @Inject constructor(
         )
     }
 
+    override suspend fun deleteRoute(id: Long) = dao.deleteById(id)
+
     override fun observeRoutes(): Flow<List<SavedRoute>> =
         dao.getAll().map { entities -> entities.map { it.toDomain() } }
 }

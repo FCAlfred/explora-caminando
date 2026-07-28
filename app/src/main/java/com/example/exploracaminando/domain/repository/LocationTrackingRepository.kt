@@ -32,4 +32,10 @@ interface LocationTrackingRepository {
 
     /** Agrega un punto de interés con nombre personalizado en la ubicación indicada. */
     fun addPointOfInterest(name: String, latitude: Double, longitude: Double)
+
+    /** Elimina un punto de interés del recorrido actual por su id. */
+    fun removePointOfInterest(id: String)
+
+    /** Precarga un recorrido guardado (puntos, POIs y distancia) en memoria. */
+    fun preload(points: List<TrackingPoint>, pois: List<PointOfInterest>, distanceMeters: Float)
 }

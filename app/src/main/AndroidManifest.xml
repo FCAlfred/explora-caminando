@@ -19,6 +19,10 @@
 
     <uses-feature android:name="android.hardware.location.gps" android:required="true" />
 
+    <queries>
+        <package android:name="com.google.android.apps.maps" />
+    </queries>
+
     <application
         android:name=".ExploraCaminandoApp"
         android:allowBackup="true"
@@ -51,6 +55,16 @@
             android:exported="false"
             android:label="@string/preview_title"
             android:theme="@style/Theme.ExploraCaminando" />
+
+        <activity
+            android:name=".presentation.maps.MapHistoryActivity"
+            android:exported="false"
+            android:label="@string/map_history_title" />
+
+        <activity
+            android:name=".presentation.maps.SavedMapDetailActivity"
+            android:exported="false"
+            android:label="@string/map_detail_title" />
 
         <service
             android:name=".service.TrackingForegroundService"

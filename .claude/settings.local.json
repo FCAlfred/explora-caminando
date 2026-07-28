@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Users/jesus.molina/.gradle/wrapper/dists/**)",
+      "Bash(./gradlew assembleDebug)",
+      "Bash(gradle assembleDebug)",
+      "Bash(git -C /Users/jesus.molina/AndroidStudioProjects/explora-caminando status --short)",
+      "Bash(awk '{print $2}')",
+      "Bash(git -C /Users/jesus.molina/AndroidStudioProjects/explora-caminando rm --cached -r .gradle .idea app/build local.properties)",
+      "Bash(git ls-tree *)"
+    ]
+  }
+}

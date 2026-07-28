@@ -71,6 +71,7 @@ dependencies {
 
     // Glide para cargar miniaturas de las capturas en el historial
     implementation("com.github.bumptech.glide:glide:4.16.0")
+    implementation("com.google.code.gson:gson:2.10.1")
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.1.5")

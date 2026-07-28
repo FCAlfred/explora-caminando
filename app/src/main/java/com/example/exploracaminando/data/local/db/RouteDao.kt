@@ -13,4 +13,7 @@ interface RouteDao {
 
     @Query("SELECT * FROM routes ORDER BY timestamp DESC")
     fun getAll(): Flow<List<RouteEntity>>
+
+    @Query("DELETE FROM routes WHERE id = :id")
+    suspend fun deleteById(id: Long)
 }

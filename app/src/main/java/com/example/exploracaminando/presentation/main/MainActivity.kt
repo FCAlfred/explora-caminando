@@ -5,6 +5,13 @@ import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -83,10 +90,17 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
         }
 
     companion object {
+        const val EXTRA_SAVED_MAP_ID = "extra_saved_map_id"
+
         /** Margen (en píxeles) que deja la cámara alrededor del recorrido al encuadrarlo. */
         private const val BOUNDS_PADDING_PX = 150
-        /** Espera (en ms) para que el mapa dibuje las burbujas de InfoWindow antes de capturar. */
-        private const val SNAPSHOT_RENDER_DELAY_MS = 300L
+        /**
+         * Tiempo mínimo (ms) entre el movimiento de cámara y map.snapshot().
+         * El hilo GL del Maps SDK sube las texturas de los bitmaps personalizados
+         * de forma asíncrona; sin esta espera, snapshot() puede capturar un frame
+         * donde algunos marcadores aún no han sido renderizados.
+         */
+        private const val SNAPSHOT_RENDER_DELAY_MS = 200L
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -101,6 +115,18 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
 
         setupButtons()
         observeViewModel()
+
+        val savedMapId = intent.getLongExtra(EXTRA_SAVED_MAP_ID, -1L)
+        if (savedMapId != -1L) viewModel.preloadMap(savedMapId)
+    }
+
+    // FLAG_ACTIVITY_CLEAR_TOP | SINGLE_TOP reuses this instance and delivers
+    // the new intent here instead of calling onCreate again.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val savedMapId = intent.getLongExtra(EXTRA_SAVED_MAP_ID, -1L)
+        if (savedMapId != -1L) viewModel.preloadMap(savedMapId)
     }
 
     // ---------------------------------------------------------------
@@ -111,6 +137,15 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
         googleMap = map
         map.uiSettings.isZoomControlsEnabled = true
         map.uiSettings.isMyLocationButtonEnabled = true
+
+        // El SDK de Google Maps no expone un long-click para marcadores
+        // (solo click y drag), así que el borrado de un punto de interés se
+        // dispara al tocar su marcador.
+        map.setOnMarkerClickListener { marker ->
+            val poiId = poiMarkers.entries.find { it.value == marker }?.key
+            if (poiId != null) showDeletePoiDialog(poiId)
+            true
+        }
 
         if (hasLocationPermission()) {
             onLocationPermissionGranted()
@@ -187,7 +222,7 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
         if (polyline == null && latLngs.isNotEmpty()) {
             polyline = googleMap?.addPolyline(
                 PolylineOptions()
-                    .color(ContextCompat.getColor(this, R.color.purple_track))
+                    .color(ContextCompat.getColor(this, R.color.trail_blue))
                     .width(14f)
             )
         }
@@ -208,13 +243,17 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
         binding.btnStop.setOnClickListener {
             when (uiState) {
                 TrackingState.TRACKING -> viewModel.onPauseClicked()
-                TrackingState.PAUSED -> captureSnapshotAndFinish()
+                TrackingState.PAUSED -> showSaveMapDialog()
                 TrackingState.IDLE -> Unit
             }
         }
 
         binding.btnHistory.setOnClickListener {
             startActivity(Intent(this, HistoryActivity::class.java))
+        }
+
+        binding.btnMapHistory.setOnClickListener {
+            startActivity(Intent(this, com.example.exploracaminando.presentation.maps.MapHistoryActivity::class.java))
         }
 
         binding.btnAddPoi.setOnClickListener { onAddPoiClicked() }
@@ -228,18 +267,24 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
                 binding.btnStart.isEnabled = true
                 binding.btnStop.text = getString(R.string.btn_detener)
                 binding.btnStop.isEnabled = false
+                binding.btnStop.backgroundTintList =
+                    ContextCompat.getColorStateList(this, R.color.poi_gray)
             }
             TrackingState.TRACKING -> {
                 binding.btnStart.text = getString(R.string.btn_caminando)
                 binding.btnStart.isEnabled = false
                 binding.btnStop.text = getString(R.string.btn_detener)
                 binding.btnStop.isEnabled = true
+                binding.btnStop.backgroundTintList =
+                    ContextCompat.getColorStateList(this, R.color.stop_red)
             }
             TrackingState.PAUSED -> {
                 binding.btnStart.text = getString(R.string.btn_continuar)
                 binding.btnStart.isEnabled = true
                 binding.btnStop.text = getString(R.string.btn_reiniciar)
                 binding.btnStop.isEnabled = true
+                binding.btnStop.backgroundTintList =
+                    ContextCompat.getColorStateList(this, R.color.stop_red)
             }
         }
     }
@@ -347,15 +392,16 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
             }
         }
 
-        // Agrega los marcadores nuevos. Al tocarlos, Google Maps muestra automáticamente
-        // el "title" en un InfoWindow, que es justo el nombre del punto de interés.
+        // El nombre va "horneado" en el bitmap del ícono para que todos los marcadores
+        // muestren su etiqueta simultáneamente (sin depender de InfoWindow).
         pois.forEach { poi ->
             if (!poiMarkers.containsKey(poi.id)) {
                 val marker = map.addMarker(
                     MarkerOptions()
                         .position(LatLng(poi.latitude, poi.longitude))
                         .title(poi.name)
-                        .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_GREEN))
+                        .icon(createLabeledMarkerBitmap(poi.name))
+                        .anchor(0.5f, 1.0f)
                 )
                 if (marker != null) {
                     poiMarkers[poi.id] = marker
@@ -368,7 +414,44 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
     // "Reiniciar": captura de mapa (única tarea que debe vivir en la View)
     // ---------------------------------------------------------------
 
-    private fun captureSnapshotAndFinish() {
+    /**
+     * Muestra el diálogo para nombrar el mapa antes de guardarlo, con el mismo
+     * estilo de AlertDialog.Builder que el diálogo de puntos de interés.
+     */
+    private fun showSaveMapDialog() {
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            hint = getString(R.string.save_map_dialog_hint)
+            setText(viewModel.loadedMapName ?: getString(R.string.save_map_dialog_default))
+            setPadding(48, 32, 48, 16)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.save_map_dialog_title)
+            .setView(input)
+            .setNegativeButton(R.string.poi_cancel) { d, _ -> d.dismiss() }
+            .setPositiveButton(R.string.save_map_dialog_confirm) { _, _ ->
+                val name = input.text.toString().trim().ifEmpty {
+                    getString(R.string.save_map_dialog_default)
+                }
+                captureSnapshotAndFinish(name)
+            }
+            .setCancelable(true)
+            .show()
+    }
+
+    private fun showDeletePoiDialog(poiId: String) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.delete_poi_title)
+            .setMessage(R.string.delete_poi_message)
+            .setNegativeButton(R.string.poi_cancel) { d, _ -> d.dismiss() }
+            .setPositiveButton(R.string.delete_confirm) { _, _ ->
+                viewModel.onRemovePointOfInterest(poiId)
+            }
+            .setCancelable(true)
+            .show()
+    }
+
+    private fun captureSnapshotAndFinish(mapName: String) {
         val map = googleMap ?: return
 
         // Antes de capturar, ajusta la cámara para que se vea el recorrido
@@ -381,14 +464,14 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
             // y recién ahí se toma la captura.
             map.setOnCameraIdleListener {
                 map.setOnCameraIdleListener(null) // evita que se dispare más de una vez
-                takeSnapshotAndSave()
+                takeSnapshotAndSave(mapName)
             }
             map.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, BOUNDS_PADDING_PX))
         } else {
             // No hay suficientes puntos para calcular un encuadre (por ejemplo,
             // el usuario no llegó a caminar ni a colocar puntos de interés):
             // se captura la vista actual, igual que antes.
-            takeSnapshotAndSave()
+            takeSnapshotAndSave(mapName)
         }
     }
 
@@ -410,24 +493,17 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
         return builder.build()
     }
 
-    private fun takeSnapshotAndSave() {
+    private fun takeSnapshotAndSave(mapName: String) {
         val map = googleMap ?: return
-
-        // Muestra el nombre de todos los puntos de interés antes de la captura,
-        // para que la imagen guardada incluya sus etiquetas visibles.
-        poiMarkers.values.forEach { it.showInfoWindow() }
-
-        // IMPORTANTE: no se puede llamar a map.snapshot() inmediatamente después
-        // de showInfoWindow(). El mapa necesita un instante para efectivamente
-        // dibujar las burbujas de texto; sin esta pequeña espera, la captura
-        // puede tomarse antes de que los nombres se hayan pintado (sobre todo
-        // justo después de mover la cámara con newLatLngBounds).
+        // Espera a que el hilo GL termine de renderizar los bitmaps de los marcadores
+        // en el nuevo viewport antes de capturar. Sin este delay, snapshot() puede
+        // capturar un frame donde las texturas de los marcadores aún no están en la GPU.
         binding.root.postDelayed({
             map.snapshot { bitmap ->
                 if (bitmap != null) {
                     val uri = saveBitmapToGallery(bitmap)
                     if (uri != null) {
-                        viewModel.finishRoute(uri.toString())
+                        viewModel.finishRoute(uri.toString(), mapName)
                         Toast.makeText(this, R.string.route_saved, Toast.LENGTH_SHORT).show()
                         return@snapshot
                     }
@@ -437,6 +513,67 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
         }, SNAPSHOT_RENDER_DELAY_MS)
     }
 
+
+    /**
+     * Crea un BitmapDescriptor con el nombre del POI "horneado" en el ícono.
+     * El resultado es una etiqueta blanca con borde verde y una punta hacia abajo
+     * que actúa como pin; todos los marcadores pueden mostrarse simultáneamente
+     * porque no dependen del InfoWindow (que es singleton en Google Maps).
+     */
+    private fun createLabeledMarkerBitmap(name: String): BitmapDescriptor {
+        val density = resources.displayMetrics.density
+        val label = if (name.length > 22) "${name.take(20)}…" else name
+
+        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#212121")
+            textSize = 12f * density
+            typeface = Typeface.DEFAULT_BOLD
+            textAlign = Paint.Align.CENTER
+        }
+        val textBounds = Rect()
+        textPaint.getTextBounds(label, 0, label.length, textBounds)
+
+        val padH = 10f * density
+        val padV = 6f * density
+        val labelW = textBounds.width() + padH * 2f
+        val labelH = textBounds.height() + padV * 2f
+        val cornerRadius = labelH / 2f
+        val tipH = 8f * density
+        val tipW = 10f * density
+
+        val bitmapW = (labelW + 2f).toInt()
+        val bitmapH = (labelH + tipH + 2f).toInt()
+        val bitmap = Bitmap.createBitmap(bitmapW, bitmapH, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val cx = bitmapW / 2f
+
+        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#F57F17")
+            style = Paint.Style.STROKE
+            strokeWidth = 1.5f * density
+        }
+        val tipPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#F57F17")
+        }
+
+        val labelRect = RectF(cx - labelW / 2f, 1f, cx + labelW / 2f, 1f + labelH)
+        canvas.drawRoundRect(labelRect, cornerRadius, cornerRadius, bgPaint)
+        canvas.drawRoundRect(labelRect, cornerRadius, cornerRadius, borderPaint)
+
+        // Punta tipo teardrop que actúa de pin
+        val tipPath = Path().apply {
+            moveTo(cx - tipW / 2f, labelRect.bottom)
+            lineTo(cx + tipW / 2f, labelRect.bottom)
+            lineTo(cx, labelRect.bottom + tipH)
+            close()
+        }
+        canvas.drawPath(tipPath, tipPaint)
+
+        canvas.drawText(label, cx, labelRect.top + padV + textBounds.height(), textPaint)
+
+        return BitmapDescriptorFactory.fromBitmap(bitmap)
+    }
 
     private fun saveBitmapToGallery(bitmap: Bitmap): Uri? {
         val filename = "recorrido_${System.currentTimeMillis()}.png"

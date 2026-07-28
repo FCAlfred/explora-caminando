@@ -1,11 +1,12 @@
 <resources>
-    <color name="purple_track">#9C27B0</color>
-    <color name="purple_dark">#6A1B87</color>
-    <color name="purple_light">#D1A3E0</color>
+    <color name="purple_track">#388E3C</color>
+    <color name="purple_dark">#1B5E20</color>
+    <color name="purple_light">#C8E6C9</color>
+    <color name="trail_blue">#1976D2</color>
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
-    <color name="overlay_bg">#CC1A1A1A</color>
-    <color name="stop_red">#E53935</color>
-    <color name="poi_green">#2E7D32</color>
-    <color name="poi_gray">#9E9E9E</color>
+    <color name="overlay_bg">#CC1B5E20</color>
+    <color name="stop_red">#D32F2F</color>
+    <color name="poi_green">#F9A825</color>
+    <color name="poi_gray">#90A4AE</color>
 </resources>

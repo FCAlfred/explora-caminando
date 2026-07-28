@@ -73,6 +73,16 @@ class TrackingRepositoryImpl @Inject constructor() : LocationTrackingRepository 
         _pointsOfInterest.value = _pointsOfInterest.value + poi
     }
 
+    override fun removePointOfInterest(id: String) {
+        _pointsOfInterest.value = _pointsOfInterest.value.filter { it.id != id }
+    }
+
+    override fun preload(points: List<TrackingPoint>, pois: List<PointOfInterest>, distanceMeters: Float) {
+        _points.value = points
+        _pointsOfInterest.value = pois
+        _distanceMeters.value = distanceMeters
+    }
+
     /**
      * Llamado por TrackingForegroundService cada vez que llega una nueva
      * ubicación del GPS, esté la app en primer o segundo plano. Solo

@@ -46,6 +46,19 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
+    <!-- Botón para ver historial de mapas guardados -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/btnMapHistory"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        android:contentDescription="@string/btn_map_history"
+        app:srcCompat="@drawable/ic_map_history"
+        app:backgroundTint="@color/purple_dark"
+        app:tint="@color/white"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
     <!-- Pin fijo al centro de la pantalla mientras se coloca un punto de interés.
          El usuario mueve el mapa por debajo; el pin siempre queda apuntando
          al centro exacto de la vista (patrón clásico de "colocar ubicación"). -->

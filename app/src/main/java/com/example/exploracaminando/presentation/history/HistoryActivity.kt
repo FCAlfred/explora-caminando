@@ -10,6 +10,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.exploracaminando.databinding.ActivityHistoryBinding
+import com.example.exploracaminando.domain.model.SavedRoute
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -34,7 +35,7 @@ class HistoryActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         binding.toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
 
-        adapter = RouteAdapter { route -> openPreview(route.screenshotUri) }
+        adapter = RouteAdapter { route -> openPreview(route) }
         binding.recyclerView.layoutManager = LinearLayoutManager(this)
         binding.recyclerView.adapter = adapter
 
@@ -48,9 +49,10 @@ class HistoryActivity : AppCompatActivity() {
         }
     }
 
-    private fun openPreview(screenshotUri: String) {
+    private fun openPreview(route: SavedRoute) {
         val intent = Intent(this, ImagePreviewActivity::class.java)
-            .putExtra(ImagePreviewActivity.EXTRA_IMAGE_URI, screenshotUri)
+            .putExtra(ImagePreviewActivity.EXTRA_IMAGE_URI, route.screenshotUri)
+            .putExtra(ImagePreviewActivity.EXTRA_ROUTE_ID, route.id)
         startActivity(intent)
     }
 }
